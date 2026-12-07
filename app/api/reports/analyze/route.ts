@@ -442,7 +442,7 @@ IMPORTANT RULES:
             visualizationData.key_metrics
         )
             ? visualizationData.key_metrics.filter(
-                (metric): metric is {
+                (metric: unknown): metric is {
                     label: string;
                     value: number;
                     unit?: string;
@@ -460,7 +460,7 @@ IMPORTANT RULES:
 
         const charts = Array.isArray(visualizationData.charts)
             ? visualizationData.charts.filter(
-                (chart): chart is {
+                (chart: unknown): chart is {
                     title: string;
                     chartType: "line" | "bar";
                     xKey: string;
@@ -481,7 +481,7 @@ IMPORTANT RULES:
                         Array.isArray(c.data) &&
                         c.data.length > 0 &&
                         c.series.every(
-                            (series) =>
+                            (series: unknown) =>
                                 typeof series === "object" &&
                                 series !== null &&
                                 typeof (series as Record<string, unknown>).dataKey === "string" &&

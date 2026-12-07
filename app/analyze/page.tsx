@@ -2,6 +2,8 @@
 "use client";
 
 import { useState } from "react";
+import pptxgen from "pptxgenjs";
+import { jsPDF } from "jspdf";
 
 import {
     ResponsiveContainer,
@@ -53,6 +55,8 @@ interface Analysis {
 }
 
 export default function Home() {
+    const [clientName, setClientName] = useState("");
+    const [reportingPeriod, setReportingPeriod] = useState("");
     const [file, setFile] = useState<File | null>(null);
     const [loading, setLoading] = useState(false);
     const [uploading, setUploading] = useState(false);
@@ -415,6 +419,54 @@ export default function Home() {
                                 </div>
                             </div>
                         ))}
+                    </section>
+                )}
+
+                {/* Client Report Details */}
+                {analysis && (
+                    <section className="mt-8 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+
+                        <h2 className="mb-2 text-xl font-semibold">
+                            Prepare Client Report
+                        </h2>
+
+                        <p className="mb-5 text-sm text-gray-500">
+                            Enter the details that should appear on your presentation
+                            and PDF report.
+                        </p>
+
+                        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+
+                            <div>
+                                <label className="mb-2 block text-sm font-medium">
+                                    Client / Company Name
+                                </label>
+
+                                <input
+                                    type="text"
+                                    value={clientName}
+                                    onChange={(event) => setClientName(event.target.value)}
+                                    placeholder="Enter client or company name"
+                                    className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-blue-500"
+                                />
+                            </div>
+
+                            <div>
+                                <label className="mb-2 block text-sm font-medium">
+                                    Reporting Period
+                                </label>
+
+                                <input
+                                    type="text"
+                                    value={reportingPeriod}
+                                    onChange={(event) => setReportingPeriod(event.target.value)}
+                                    placeholder="e.g. October 2026"
+                                    className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-blue-500"
+                                />
+                            </div>
+
+                        </div>
+
                     </section>
                 )}
 
