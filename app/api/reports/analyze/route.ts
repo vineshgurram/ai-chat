@@ -1,8 +1,29 @@
 
 import { NextResponse } from "next/server";
+import { GoogleGenAI } from "@google/genai";
 
-const MODEL = "qwen2.5:1.5b";
-const OLLAMA_URL = "http://localhost:11434/api/generate";
+const MODEL =
+    process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
+
+let geminiClient: GoogleGenAI | null = null;
+
+function getGeminiClient() {
+    const apiKey = process.env.GEMINI_API_KEY;
+
+    if (!apiKey) {
+        throw new Error(
+            "GEMINI_API_KEY is missing. Check your .env.local file."
+        );
+    }
+
+    if (!geminiClient) {
+        geminiClient = new GoogleGenAI({
+            apiKey: apiKey,
+        });
+    }
+
+    return geminiClient;
+}
 
 // Categories supported by our analyzer
 const CATEGORIES = [
@@ -25,63 +46,73 @@ const CATEGORIES = [
 
 async function generateJson(
     prompt: string,
-    maxTokens: number,
-    stage?: string
-): Promise<Record<string, unknown>> {
+    maxTokens: number
+): Promise<any> {
 
-    console.log("Starting Ollama request...");
+    console.log("[Gemini] Request started");
 
     const startTime = Date.now();
 
-    const response = await fetch(OLLAMA_URL, {
-        method: "POST",
-
-        headers: {
-            "Content-Type": "application/json",
-        },
-
-        body: JSON.stringify({
-            model: MODEL,
-            prompt,
-            stream: false,
-            format: "json",
-            keep_alive: "10m",
-            options: {
-                temperature: 0.2,
-                num_predict: maxTokens,
-                num_ctx: 8192,
-            },
-        }),
-        signal: AbortSignal.timeout(300000),
-        // signal: AbortSignal.timeout(300000),
-    });
-
-    console.log(
-        "Ollama response received in:",
-        Math.round((Date.now() - startTime) / 1000),
-        "seconds"
-    );
-
-    if (!response.ok) {
-        throw new Error(
-            `Ollama returned status ${response.status}`
-        );
-    }
-
-    const data = await response.json();
-
-    if (!data.response || !data.response.trim()) {
-        throw new Error("AI returned an empty response.");
-    }
-
     try {
-        return JSON.parse(data.response);
-    } catch {
-        throw new Error(
-            "AI returned invalid JSON: " +
-            data.response.slice(-500)
+
+        const ai = getGeminiClient();
+
+        const response = await ai.models.generateContent({
+
+            model: MODEL,
+
+            contents: prompt,
+
+            config: {
+
+                temperature: 0.2,
+
+                maxOutputTokens: maxTokens,
+
+                responseMimeType: "application/json",
+
+            },
+
+        });
+
+        const responseText = response.text;
+
+        if (!responseText || !responseText.trim()) {
+            throw new Error(
+                "Gemini returned an empty response."
+            );
+        }
+
+        let parsedResponse;
+
+        try {
+
+            parsedResponse = JSON.parse(responseText);
+
+        } catch {
+
+            throw new Error(
+                "Gemini returned invalid JSON: " +
+                responseText.slice(0, 500)
+            );
+
+        }
+
+        console.log(
+            `[Gemini] Completed in ${((Date.now() - startTime) / 1000).toFixed(1)
+            } seconds`
         );
+
+        return parsedResponse;
+
+    } catch (error) {
+
+        console.error("[Gemini] API error:", error);
+
+        throw error;
+
     }
+
 }
 
 // Convert AI output into a consistent array
@@ -398,7 +429,7 @@ IMPORTANT RULES:
 
         const rawAnalysis =
             typeof combinedData.analysis === "object" &&
-            combinedData.analysis !== null
+                combinedData.analysis !== null
                 ? (combinedData.analysis as Record<string, unknown>)
                 : {};
 

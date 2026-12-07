@@ -70,7 +70,7 @@ export default function Home() {
 
     async function handleAnalyze() {
         if (!file) {
-            setError("Please select a PDF file first.");
+            setError("Please select a PDF or Excel file first.");
             return;
         }
 
@@ -196,23 +196,23 @@ export default function Home() {
                     </h2>
 
                     <p className="mb-6 text-sm text-gray-500">
-                        Select a PDF document (maximum 10 MB).
+                        Select a PDF or Excel document (maximum 10 MB).
                     </p>
 
                     <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-gray-300 bg-gray-50 p-10 text-center transition hover:border-blue-500 hover:bg-blue-50">
                         <span className="mb-3 text-4xl">📄</span>
 
                         <span className="font-medium">
-                            {file ? file.name : "Click to select a PDF file"}
+                            {file ? file.name : "Click to select a PDF or Excel file"}
                         </span>
 
                         <span className="mt-2 text-sm text-gray-500">
-                            PDF files only
+                            Supported formats: PDF, XLSX and XLS
                         </span>
 
                         <input
                             type="file"
-                            accept="application/pdf,.pdf"
+                            accept=".pdf,.xlsx,.xls,application/pdf,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"
                             className="hidden"
                             onChange={(event) => {
                                 const selectedFile = event.target.files?.[0];
@@ -228,18 +228,24 @@ export default function Home() {
                                     return;
                                 }
 
-                                if (
-                                    selectedFile.type !== "application/pdf" &&
-                                    !selectedFile.name.toLowerCase().endsWith(".pdf")
-                                ) {
+                                const fileName = selectedFile.name.toLowerCase();
+
+                                const isPdf = fileName.endsWith(".pdf");
+                                const isExcel =
+                                    fileName.endsWith(".xlsx") ||
+                                    fileName.endsWith(".xls");
+
+                                if (!isPdf && !isExcel) {
                                     setFile(null);
-                                    setError("Please select a PDF file.");
+                                    setError("Please select a PDF, XLSX or XLS file.");
+                                    event.target.value = "";
                                     return;
                                 }
 
                                 if (selectedFile.size > 10 * 1024 * 1024) {
                                     setFile(null);
                                     setError("File size must not exceed 10 MB.");
+                                    event.target.value = "";
                                     return;
                                 }
 
@@ -266,7 +272,7 @@ export default function Home() {
                         className="mt-6 w-full rounded-xl bg-blue-600 px-6 py-3 font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-gray-400"
                     >
                         {uploading
-                            ? "Uploading and extracting PDF..."
+                            ? "Uploading and extracting file..."
                             : loading
                                 ? "AI is analyzing your report..."
                                 : "Analyze Report"}
