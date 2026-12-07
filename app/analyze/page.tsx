@@ -2,8 +2,6 @@
 "use client";
 
 import { useState } from "react";
-import pptxgen from "pptxgenjs";
-import { jsPDF } from "jspdf";
 
 import {
     ResponsiveContainer,
